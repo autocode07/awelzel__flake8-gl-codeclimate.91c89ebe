@@ -63,19 +63,27 @@ class GitlabCodeClimateFormatter(BaseFormatter):
 
         TODO: This isn't really implemented.
         """
-        result = []
-        if cls._guess_check_name(v) in ("pycodestyle", "pydocstyle"):
-            result.append("Style")
-        if cls._guess_check_name(v) in ("mccabe", "radon"):
-            result.append("Complexity")
-        if cls._guess_check_name(v) == "bandit":
-            result.append("Security")
-
-        # Need at least one? Default to BugRisk
-        if not result:
-            result.append("Bug Risk")
-
-        return result
+        categories = []
+    
+        if v.code.startswith("S"):  # bandit security issues
+            categories.append("Security")
+        elif v.code in MCCABE_CODES or v.code.startswith("C"):  # complexity
+            categories.append("Complexity")
+        elif v.code.startswith("R"):  # radon complexity/maintainability
+            categories.append("Complexity")
+        elif v.code in PYFLAKE_CODES or v.code.startswith("F"):  # pyflakes - potential bugs
+            categories.append("Bug Risk")
+        elif v.code.startswith("E") or v.code.startswith("W"):  # pycodestyle - style
+            categories.append("Style")
+        elif v.code.startswith("D"):  # pydocstyle - documentation style
+            categories.append("Style")
+        elif v.code.startswith("G"):  # logging format - clarity
+            categories.append("Clarity")
+        else:
+            # Default to Style for unknown codes
+            categories.append("Style")
+    
+        return categories
 
     @classmethod
     def _guess_severity(cls, v):
