@@ -90,11 +90,29 @@ class GitlabCodeClimateFormatter(BaseFormatter):
             "blocker"
         }
         """
-        if v.code.startswith("E"):  # error
+        check_name = cls._guess_check_name(v)
+    
+        # Security issues are major
+        if check_name == "bandit":
             return "major"
-        if v.code.startswith("S"):  # security
-            return "critical"
-
+    
+        # Bug risks from pyflakes are major
+        if check_name == "pyflakes":
+            return "major"
+    
+        # High complexity issues are major
+        if check_name in ("mccabe", "radon"):
+            return "major"
+    
+        # Style issues are minor
+        if check_name in ("pycodestyle", "pydocstyle"):
+            return "minor"
+    
+        # Logging format issues are minor
+        if check_name == "logging-format":
+            return "minor"
+    
+        # Default to minor for unknown issues
         return "minor"
 
     @classmethod
