@@ -152,10 +152,8 @@ class GitlabCodeClimateFormatter(BaseFormatter):
         self.write("[", source=None)
 
     def stop(self):
-        if self.__error_written:
-            self.write(self.newline)
-
-        self.write("]" + self.newline)
+        """TODO: Implement this function"""
+        self.write(self.newline + "]")
         super().stop()
 
     def handle(self, error):
